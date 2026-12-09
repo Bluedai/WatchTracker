@@ -114,6 +114,7 @@ class SeriesListItem(BaseModel):
     has_override: bool
     missing_from_api: bool
     last_synced_at: datetime | None
+    last_watched_at: datetime | None = None
     tags: list[TagResponse] = Field(default_factory=list)
 
     model_config = {"from_attributes": True}

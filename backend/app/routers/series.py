@@ -62,6 +62,12 @@ def list_series(db: Session = Depends(get_db)):
     for s in all_series:
         total_eps = sum(_count_considered(season.episodes) for season in s.seasons)
         watched_eps = sum(_count_watched(season.episodes) for season in s.seasons)
+        watched_ats = [
+            ep.watch_entries[0].watched_at
+            for season in s.seasons
+            for ep in season.episodes
+            if ep.watch_entries
+        ]
         result.append(
             SeriesListItem(
                 id=s.id,
@@ -76,6 +82,7 @@ def list_series(db: Session = Depends(get_db)):
                 has_override=s.has_override,
                 missing_from_api=s.missing_from_api,
                 last_synced_at=s.last_synced_at,
+                last_watched_at=max(watched_ats) if watched_ats else None,
                 tags=s.tags,
             )
         )

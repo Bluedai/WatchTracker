@@ -6,6 +6,7 @@ import MovieCard from '../components/MovieCard';
 import ProgressBar from '../components/ProgressBar';
 
 type Section = 'series' | 'movies';
+type SeriesSort = 'name' | 'year' | 'last_watched';
 
 export default function Library() {
   const [section, setSection] = useState<Section>('series');
@@ -13,6 +14,7 @@ export default function Library() {
   const [movies, setMovies] = useState<MovieListItem[]>([]);
   const [tags, setTags] = useState<Tag[]>([]);
   const [selectedTagIds, setSelectedTagIds] = useState<number[]>([]);
+  const [seriesSort, setSeriesSort] = useState<SeriesSort>('last_watched');
   const [loading, setLoading] = useState(true);
   const [stats, setStats] = useState<StatsResponse | null>(null);
 
@@ -41,6 +43,26 @@ export default function Library() {
 
     return activeItems.filter((item) => item.tags.some((tag) => selectedTagIds.includes(tag.id)));
   }, [activeItems, selectedTagIds]);
+
+  const sortedSeries = useMemo(() => {
+    const items = [...(filteredItems as SeriesListItem[])];
+    if (seriesSort === 'name') {
+      items.sort((a, b) => a.display_name.localeCompare(b.display_name, 'de'));
+    } else if (seriesSort === 'year') {
+      items.sort((a, b) => {
+        if (!a.first_air_date) return 1;
+        if (!b.first_air_date) return -1;
+        return b.first_air_date.localeCompare(a.first_air_date);
+      });
+    } else {
+      items.sort((a, b) => {
+        if (!a.last_watched_at) return 1;
+        if (!b.last_watched_at) return -1;
+        return b.last_watched_at.localeCompare(a.last_watched_at);
+      });
+    }
+    return items;
+  }, [filteredItems, seriesSort]);
 
   const toggleTagFilter = (tagId: number) => {
     setSelectedTagIds((prev) => (prev.includes(tagId) ? prev.filter((id) => id !== tagId) : [...prev, tagId]));
@@ -158,6 +180,32 @@ export default function Library() {
         </p>
       )}
 
+      {section === 'series' && (
+        <div className="flex flex-wrap items-center gap-2 mb-5">
+          <span className="text-sm text-gray-400 mr-1">Sortieren:</span>
+          {(
+            [
+              { key: 'name', label: 'Name' },
+              { key: 'year', label: 'Jahr' },
+              { key: 'last_watched', label: 'Gesehen' },
+            ] as const
+          ).map((option) => (
+            <button
+              key={option.key}
+              type="button"
+              onClick={() => setSeriesSort(option.key)}
+              className={`inline-flex items-center rounded-full px-3 py-1 text-xs transition-colors ${
+                seriesSort === option.key
+                  ? 'bg-indigo-600 text-white'
+                  : 'bg-gray-700 text-gray-200 hover:bg-gray-600'
+              }`}
+            >
+              {option.label}
+            </button>
+          ))}
+        </div>
+      )}
+
       {filteredItems.length === 0 && (
         <div className="text-center py-12 text-gray-400 bg-gray-800 rounded-lg border border-gray-700 mb-4">
           {section === 'series'
@@ -168,7 +216,7 @@ export default function Library() {
 
       <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 xl:grid-cols-6 gap-4">
         {section === 'series'
-          ? (filteredItems as SeriesListItem[]).map((s) => <SeriesCard key={s.id} series={s} />)
+          ? sortedSeries.map((s) => <SeriesCard key={s.id} series={s} />)
           : (filteredItems as MovieListItem[]).map((m) => <MovieCard key={m.id} movie={m} />)}
       </div>
     </div>

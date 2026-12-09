@@ -33,6 +33,7 @@ export interface SeriesListItem {
   has_override: boolean;
   missing_from_api: boolean;
   last_synced_at: string | null;
+  last_watched_at: string | null;
   tags: Tag[];
 }
 

@@ -13,6 +13,7 @@ Selbst gehostete Web-Anwendung zur Verwaltung des Serien- und Film-Fortschritts.
 - **Tag-Verwaltung** – Tags umbenennen/loeschen und Nutzung je Tag einsehen
 - **Fortschrittsanzeige** – Pro Serie, pro Staffel, für Filme und gesamt
 - **Filter** – Nach Tags filtern, separate Abschnitte für Serien und Filme in der Bibliothek
+- **Sortierung** – Serien in der Bibliothek sortierbar nach Name, Erscheinungsjahr oder zuletzt gesehener Folge
 - **API-Synchronisation** – Button zum Nachladen neuer Staffeln, Episoden und Filmdaten aus TMDB
 - **Docker Compose** – Ein Befehl zum Starten
 
@@ -107,6 +108,7 @@ Um die App von anderen Geräten im lokalen Netzwerk zu erreichen, verwende die I
 ### Bibliothek
 - Die Startseite zeigt getrennte Reiter für **Serien** und **Filme**
 - Der jeweilige Fortschritt wird pro Abschnitt angezeigt
+- Die Serien-Übersicht lässt sich über die Buttons **Gesehen** (zuletzt gesehene Folge zuerst, Standard), **Name** (A–Z) und **Jahr** (neueste zuerst) sortieren; Serien ohne Erscheinungsdatum bzw. ohne gesehene Folgen stehen jeweils am Ende
 
 ## Technologie
 
